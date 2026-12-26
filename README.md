@@ -41,6 +41,32 @@ Java 21과 Docker가 필요합니다.
 
 테스트는 `./gradlew test`로 실행하며, DB를 따로 띄우지 않아도 됩니다.
 
+## 배포 방법
+
+Docker가 설치된 리눅스 서버 한 대와 도메인이 필요합니다. 메모리는 2GB 이상을 권장합니다.
+
+1. 도메인의 A 레코드를 서버 IP로 연결하고, 서버 방화벽에서 80번과 443번 포트를 엽니다.
+2. 서버에서 저장소를 받고 `cp .env.example .env && chmod 600 .env`로 환경 변수 파일을 만들어 채웁니다.
+   - `DOMAIN`: 연결한 도메인
+   - `DB_USERNAME`, `DB_PASSWORD`: 새로 만든 값. DB를 처음 만들 때만 적용되므로 나중에 이 파일만 바꾸면 접속할 수 없습니다.
+   - `INVITE_CODE`: 추측하기 어려운 긴 값
+3. 실행합니다. HTTPS 인증서는 자동으로 발급되고 갱신됩니다.
+
+   ```sh
+   docker compose -f compose.prod.yaml up -d --build
+   docker compose -f compose.prod.yaml logs -f app
+   ```
+
+업데이트할 때는 `git pull` 후 같은 명령을 다시 실행합니다. DB는 볼륨에 남습니다. `down`에 `-v`를 붙이면 DB까지 지워지니 주의하세요.
+
+DB 백업:
+
+```sh
+docker compose -f compose.prod.yaml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup.sql
+```
+
+백업 파일에는 개인정보가 들어 있으므로 저장소에 올리지 않습니다. `CREDENTIAL_KEY`를 쓴다면 키도 따로 보관해야 저장된 비밀번호를 풀 수 있습니다.
+
 ## 문서
 
 - [기획서](docs/PLAN.md)
