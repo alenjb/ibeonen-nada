@@ -3,6 +3,7 @@ package com.ibeonennada.nada.settings;
 import com.ibeonennada.nada.credential.CredentialException;
 import com.ibeonennada.nada.credential.CredentialService;
 import com.ibeonennada.nada.notification.EmailSender;
+import com.ibeonennada.nada.push.PushClient;
 import com.ibeonennada.nada.user.EmailAddress;
 import com.ibeonennada.nada.user.User;
 import com.ibeonennada.nada.user.UserRepository;
@@ -19,11 +20,14 @@ public class SettingsController {
     private final UserRepository users;
     private final CredentialService credentials;
     private final EmailSender emailSender;
+    private final PushClient pushClient;
 
-    public SettingsController(UserRepository users, CredentialService credentials, EmailSender emailSender) {
+    public SettingsController(UserRepository users, CredentialService credentials, EmailSender emailSender,
+                              PushClient pushClient) {
         this.users = users;
         this.credentials = credentials;
         this.emailSender = emailSender;
+        this.pushClient = pushClient;
     }
 
     @GetMapping("/settings")
@@ -32,6 +36,7 @@ public class SettingsController {
         model.addAttribute("credentialSaved", credentials.isSaved(user.getId()));
         model.addAttribute("email", user.getEmail());
         model.addAttribute("emailAvailable", emailSender.isAvailable());
+        model.addAttribute("pushPublicKey", pushClient.isAvailable() ? pushClient.publicKey() : "");
         return "settings";
     }
 

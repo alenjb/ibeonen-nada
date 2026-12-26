@@ -16,7 +16,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, AttemptLimiter attemptLimiter) throws Exception {
         LoginAttemptFilter loginAttemptFilter = new LoginAttemptFilter(attemptLimiter);
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/signup", "/error", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/login", "/signup", "/error", "/css/**", "/js/**",
+                                "/icons/**", "/manifest.webmanifest", "/sw.js").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
