@@ -9,9 +9,4 @@ public class LoginController {
     public String loginForm() {
         return "login";
     }
-
-    @GetMapping("/")
-    public String home() {
-        return "home";
-    }
 }

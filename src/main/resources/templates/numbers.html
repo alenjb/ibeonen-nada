@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/layout :: head('번호 생성')}"></head>
+  <body>
+    <header th:replace="~{fragments/layout :: header('numbers')}"></header>
+    <main class="numbers-main">
+      <section class="draw-card">
+        <form class="draw-form" method="post" th:action="@{/numbers}">
+          <div>
+            <h1><label for="game-count">몇 게임 뽑을까요?</label></h1>
+            <p>10게임까지 뽑고, 5게임까지 살 수 있어요.</p>
+          </div>
+          <div class="stepper">
+            <button type="button" id="count-less" aria-label="게임 수 줄이기">−</button>
+            <span class="stepper-value">
+              <input id="game-count" name="count" type="number" inputmode="numeric" required
+                     min="1" th:max="${maxGames}" th:value="${count}" autocomplete="off" />게임
+            </span>
+            <button type="button" id="count-more" aria-label="게임 수 늘리기">+</button>
+          </div>
+          <button class="button-primary" type="submit">번호 뽑기</button>
+        </form>
+        <div class="draw-balls" aria-hidden="true">
+          <svg viewBox="0 0 360 210">
+            <g font-weight="700" font-size="38" text-anchor="middle" fill="#FFFFFF">
+              <circle cx="236" cy="57" r="52" fill="#2B7A3C" /><text x="236" y="71">41</text>
+              <circle cx="68" cy="154" r="52" fill="#FFC531" /><text x="68" y="168" fill="#16204A">8</text>
+              <circle cx="180" cy="154" r="52" fill="#D0392F" /><text x="180" y="168">27</text>
+              <circle cx="292" cy="154" r="52" fill="#1F62C4" /><text x="292" y="168">19</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+      <section class="games-card">
+        <h2>뽑은 번호</h2>
+        <p class="games-empty" th:if="${games.isEmpty()}">아직 뽑은 번호가 없어요. 게임 수를 정하고 번호를 뽑아 보세요.</p>
+        <th:block th:unless="${games.isEmpty()}">
+          <ul class="games" id="games" th:classappend="${drawn} ? 'drawn'">
+            <li th:each="game, row : ${games}">
+              <label class="game">
+                <input type="checkbox" autocomplete="off" th:aria-label="|${row.count}번째 게임 고르기|" />
+                <span class="balls">
+                  <span class="ball" th:each="number : ${game.numbers()}"
+                        th:classappend="|ball-${(number - 1) / 10}|" th:text="${number}"></span>
+                </span>
+              </label>
+            </li>
+          </ul>
+          <div class="selection" aria-live="polite">
+            <p><span id="picked-count">0</span>게임 선택 <strong id="picked-total">0원</strong></p>
+            <p class="hint">구매 기능은 준비 중이에요.</p>
+          </div>
+        </th:block>
+      </section>
+    </main>
+    <script th:src="@{/js/numbers.js}"></script>
+  </body>
+</html>

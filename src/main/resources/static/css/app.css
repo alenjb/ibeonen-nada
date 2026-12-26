@@ -417,3 +417,220 @@ a:hover {
 .switch:checked::after {
   left: 28px;
 }
+
+/* 번호 생성 */
+.numbers-main {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 8px clamp(16px, 3vw, 32px) 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.draw-card {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--card);
+}
+
+.draw-form {
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.draw-form h1 {
+  margin-bottom: 6px;
+  font-size: clamp(30px, 3vw, 38px);
+}
+
+.draw-form p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.stepper {
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.stepper button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font: 24px var(--title-font);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.stepper-value,
+.stepper-value input {
+  font: 28px var(--title-font);
+}
+
+.stepper-value input {
+  width: 1.6em;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  text-align: right;
+  appearance: textfield;
+}
+
+.stepper-value input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* 옆 카드가 길어져 자리가 남을 때만 공 그림이 보인다 */
+.draw-balls {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.draw-balls svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.games-card {
+  flex: 999 1 340px;
+  min-width: 0;
+  padding: 20px clamp(10px, 2vw, 28px) 24px;
+  border-radius: 28px;
+  background: #fff;
+}
+
+.games-card h2 {
+  padding: 0 8px 12px;
+  font-size: 22px;
+}
+
+.games-empty {
+  padding: 24px 8px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.games {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.game {
+  min-height: 52px;
+  padding: clamp(8px, 0.9vw, 12px) 10px;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.game:has(:checked) {
+  background: var(--bg);
+}
+
+.game:has(:disabled) {
+  cursor: default;
+}
+
+.game input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--link);
+}
+
+.balls {
+  display: flex;
+  gap: clamp(5px, 0.9vw, 12px);
+}
+
+.ball {
+  width: clamp(35px, 3.8vw, 50px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font: 700 clamp(15px, 1.5vw, 19px) / 1 var(--body-font);
+}
+
+.ball-0 {
+  background: #ffc531;
+  color: var(--text);
+}
+
+.ball-1 {
+  background: #1f62c4;
+}
+
+.ball-2 {
+  background: #d0392f;
+}
+
+.ball-3 {
+  background: #5b626d;
+}
+
+.ball-4 {
+  background: #2b7a3c;
+}
+
+.selection {
+  margin-top: 20px;
+  padding: 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.selection strong {
+  margin-left: 8px;
+  color: var(--text);
+  font: 28px var(--title-font);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawn .balls {
+    animation: drop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-22px);
+  }
+}
