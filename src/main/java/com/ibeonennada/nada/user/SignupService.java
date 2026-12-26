@@ -91,6 +91,6 @@ public class SignupService {
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             throw new SignupException("비밀번호가 너무 깁니다. 영문 기준 72자까지 쓸 수 있어요.");
         }
-        if (email != null && email.length() > 255) throw new SignupException("이메일이 너무 깁니다.");
+        if (email != null && !EmailAddress.isValid(email)) throw new SignupException("이메일 주소를 확인해 주세요.");
     }
 }

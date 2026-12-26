@@ -2,6 +2,9 @@ package com.ibeonennada.nada.settings;
 
 import com.ibeonennada.nada.credential.CredentialException;
 import com.ibeonennada.nada.credential.CredentialService;
+import com.ibeonennada.nada.notification.EmailSender;
+import com.ibeonennada.nada.user.EmailAddress;
+import com.ibeonennada.nada.user.User;
 import com.ibeonennada.nada.user.UserRepository;
 import java.security.Principal;
 import org.springframework.stereotype.Controller;
@@ -15,15 +18,20 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class SettingsController {
     private final UserRepository users;
     private final CredentialService credentials;
+    private final EmailSender emailSender;
 
-    public SettingsController(UserRepository users, CredentialService credentials) {
+    public SettingsController(UserRepository users, CredentialService credentials, EmailSender emailSender) {
         this.users = users;
         this.credentials = credentials;
+        this.emailSender = emailSender;
     }
 
     @GetMapping("/settings")
     public String settings(Principal principal, Model model) {
-        model.addAttribute("credentialSaved", credentials.isSaved(userId(principal)));
+        User user = users.getCurrent(principal);
+        model.addAttribute("credentialSaved", credentials.isSaved(user.getId()));
+        model.addAttribute("email", user.getEmail());
+        model.addAttribute("emailAvailable", emailSender.isAvailable());
         return "settings";
     }
 
@@ -43,6 +51,22 @@ public class SettingsController {
         } catch (CredentialException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
         }
+        return "redirect:/settings";
+    }
+
+    @PostMapping("/settings/email")
+    public String updateEmail(@RequestParam(defaultValue = "false") boolean emailEnabled,
+                              @RequestParam(defaultValue = "") String email,
+                              Principal principal, RedirectAttributes redirect) {
+        String address = email.trim();
+        if (emailEnabled && !EmailAddress.isValid(address)) {
+            redirect.addFlashAttribute("emailError", "이메일 주소를 확인해 주세요.");
+            return "redirect:/settings";
+        }
+        User user = users.getCurrent(principal);
+        user.changeEmail(emailEnabled ? address : null);
+        users.save(user);
+        redirect.addFlashAttribute("emailNotice", emailEnabled ? "이메일 알림을 켰어요." : "이메일 알림을 껐어요.");
         return "redirect:/settings";
     }
 

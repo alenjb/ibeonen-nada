@@ -49,6 +49,19 @@ class SettingsControllerTest {
     }
 
     @Test
+    void turnsEmailOnAndOff() throws Exception {
+        mvc.perform(post("/settings/email").with(csrf()).param("emailEnabled", "true").param("email", "a@example.com"));
+        assertThat(users.findById(userId).orElseThrow().getEmail()).isEqualTo("a@example.com");
+
+        mvc.perform(post("/settings/email").with(csrf()).param("emailEnabled", "true").param("email", "wrong"))
+                .andExpect(flash().attribute("emailError", "이메일 주소를 확인해 주세요."));
+        assertThat(users.findById(userId).orElseThrow().getEmail()).isEqualTo("a@example.com");
+
+        mvc.perform(post("/settings/email").with(csrf()));
+        assertThat(users.findById(userId).orElseThrow().getEmail()).isNull();
+    }
+
+    @Test
     void requiresPasswordToSave() throws Exception {
         mvc.perform(post("/settings/credential").with(csrf()).param("saveCredential", "true"))
                 .andExpect(flash().attribute("error", "저장할 동행복권 비밀번호를 입력해 주세요."));

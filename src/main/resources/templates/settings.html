@@ -5,28 +5,52 @@
     <header th:replace="~{fragments/layout :: header('settings')}"></header>
     <main class="app-main">
       <h1>설정</h1>
-      <section class="panel">
-        <h2>동행복권 비밀번호</h2>
-        <p class="message" role="status" th:if="${notice}" th:text="${notice}"></p>
-        <p class="message message-error" role="alert" th:if="${error}" th:text="${error}"></p>
-        <form id="credential-form" method="post" th:action="@{/settings/credential}" th:data-saved="${credentialSaved}">
-          <label class="switch-row">
-            <span>
-              <strong>암호화해서 저장하기</strong>
-              <span>끄면 저장된 비밀번호를 바로 지워요. 서버 관리자는 저장된 비밀번호를 풀 수 있어요.</span>
-            </span>
-            <input class="switch reveals" id="save-credential" type="checkbox" name="saveCredential" value="true"
-                   th:checked="${credentialSaved}" />
-          </label>
-          <div class="field-group revealed">
-            <label for="lottery-password" th:text="${credentialSaved} ? '새 비밀번호로 바꾸기' : '저장할 비밀번호'">저장할 비밀번호</label>
-            <input class="field" id="lottery-password" name="lotteryPassword" type="password"
-                   maxlength="100" autocomplete="off" />
-            <button class="button-primary" type="submit">저장하기</button>
-          </div>
-          <noscript><button class="button-plain" type="submit">변경 내용 적용</button></noscript>
-        </form>
-      </section>
+      <div class="columns">
+        <section class="panel">
+          <h2>당첨 알림</h2>
+          <p class="message" role="status" th:if="${emailNotice}" th:text="${emailNotice}"></p>
+          <p class="message message-error" role="alert" th:if="${emailError}" th:text="${emailError}"></p>
+          <form method="post" th:action="@{/settings/email}" th:data-saved="${email != null}">
+            <label class="switch-row">
+              <span>
+                <strong>이메일로 받기</strong>
+                <span>산 번호를 등록한 회차의 결과를 메일로 보내 드려요.</span>
+                <span th:unless="${emailAvailable}">지금은 메일 서버가 설정되지 않아 보낼 수 없어요.</span>
+              </span>
+              <input class="switch reveals" type="checkbox" name="emailEnabled" value="true" th:checked="${email != null}" />
+            </label>
+            <div class="field-group revealed">
+              <label for="email">받을 이메일</label>
+              <input class="field" id="email" name="email" type="email" maxlength="255" autocomplete="email"
+                     placeholder="이메일 주소" th:value="${email}" />
+              <button class="button-primary" type="submit">저장하기</button>
+            </div>
+            <noscript><button class="button-plain" type="submit">변경 내용 적용</button></noscript>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>동행복권 비밀번호</h2>
+          <p class="message" role="status" th:if="${notice}" th:text="${notice}"></p>
+          <p class="message message-error" role="alert" th:if="${error}" th:text="${error}"></p>
+          <form method="post" th:action="@{/settings/credential}" th:data-saved="${credentialSaved}">
+            <label class="switch-row">
+              <span>
+                <strong>암호화해서 저장하기</strong>
+                <span>끄면 저장된 비밀번호를 바로 지워요. 서버 관리자는 저장된 비밀번호를 풀 수 있어요.</span>
+              </span>
+              <input class="switch reveals" type="checkbox" name="saveCredential" value="true"
+                     th:checked="${credentialSaved}" />
+            </label>
+            <div class="field-group revealed">
+              <label for="lottery-password" th:text="${credentialSaved} ? '새 비밀번호로 바꾸기' : '저장할 비밀번호'">저장할 비밀번호</label>
+              <input class="field" id="lottery-password" name="lotteryPassword" type="password"
+                     maxlength="100" autocomplete="off" />
+              <button class="button-primary" type="submit">저장하기</button>
+            </div>
+            <noscript><button class="button-plain" type="submit">변경 내용 적용</button></noscript>
+          </form>
+        </section>
+      </div>
       <form method="post" th:action="@{/logout}">
         <button class="button-plain" type="submit">로그아웃</button>
       </form>

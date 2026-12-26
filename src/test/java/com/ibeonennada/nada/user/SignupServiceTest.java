@@ -98,6 +98,12 @@ class SignupServiceTest {
         assertRejected("secret", "lotto1", "a".repeat(73), "비밀번호가 너무 깁니다. 영문 기준 72자까지 쓸 수 있어요.");
     }
 
+    @Test
+    void rejectsInvalidEmail() {
+        assertThatThrownBy(() -> service.signup(IP, "secret", "lotto1", "password1", "a@b.com, c@d.com", null))
+                .isInstanceOf(SignupException.class).hasMessage("이메일 주소를 확인해 주세요.");
+    }
+
     private void assertRejected(String code, String loginId, String password, String message) {
         assertThatThrownBy(() -> service.signup(IP, code, loginId, password, null, null))
                 .isInstanceOf(SignupException.class).hasMessage(message);

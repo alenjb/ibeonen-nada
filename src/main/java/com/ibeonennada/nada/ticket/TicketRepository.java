@@ -12,6 +12,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     List<Ticket> findByDrawNoAndStatusAndPrizeRankIsNull(int drawNo, TicketStatus status);
 
+    List<Ticket> findByDrawNoAndPrizeRankIsNotNullOrderById(int drawNo);
+
     @Transactional
     long deleteByIdAndUserIdAndSource(long id, long userId, TicketSource source);
 }

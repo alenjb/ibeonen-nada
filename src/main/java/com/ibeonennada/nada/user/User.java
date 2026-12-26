@@ -35,6 +35,9 @@ public class User {
         this.email = email;
     }
 
+    /** 이메일 알림을 끄려면 null을 넘긴다. */
+    public void changeEmail(String email) { this.email = email; }
+
     public Long getId() { return id; }
     public String getDhLoginId() { return dhLoginId; }
     public String getPasswordHash() { return passwordHash; }
