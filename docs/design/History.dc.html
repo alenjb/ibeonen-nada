@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>내역과 당첨 결과</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0B66C3}a:hover{color:#16204A}
+.hball,.miss{width:clamp(38px,3.8vw,50px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font:700 clamp(16px,1.5vw,19px)/1 'Noto Sans KR',sans-serif}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #DDF2FF; color: #16204A; font-family: 'Noto Sans KR', sans-serif; word-break: keep-all">
+<header style="max-width: 1152px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: 'Jua', sans-serif; font-size: 24px; color: #0B66C3">이번엔 나다</div>
+<nav aria-label="주 메뉴" style="display: flex; gap: 4px">
+<a href="{{ gen }}" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; color: #16204A; font-size: 15px; font-weight: 500; text-decoration: none">번호</a>
+<a href="{{ his }}" aria-current="page" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; background: #16204A; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">내역</a>
+<a href="{{ set }}" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; color: #16204A; font-size: 15px; font-weight: 500; text-decoration: none">설정</a>
+</nav>
+</header>
+<main style="max-width: 1152px; margin: 0 auto; box-sizing: border-box; padding: 8px clamp(16px, 3vw, 32px) 32px; display: flex; flex-direction: column; gap: 20px">
+<section style="border-radius: 28px; background: #82CFFF; color: #16204A; padding: clamp(24px, 3.4vw, 44px) clamp(16px, 3.4vw, 44px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; color: #16204A">지난 회차 결과</p>
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: clamp(34px, 4vw, 50px); line-height: 1.2">5등 당첨!<br><span style="color: #084A90">5,000원</span></h1>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">당첨 번호 + 보너스</h2>
+<div style="display: flex; align-items: center; gap: clamp(4px, 0.8vw, 10px)">
+<sc-for list="{{ win }}" as="b" hint-placeholder-count="6">
+<div class="hball" style="background-color: {{ b.bg }}; color: {{ b.fg }}">{{ b.n }}</div>
+</sc-for>
+<span aria-hidden="true" style="font-family: 'Jua', sans-serif; font-size: 22px">+</span>
+<div class="hball" style="background-color: #5B626D; color: #FFFFFF">40</div>
+</div>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<section style="flex: 999 1 340px; min-width: 0; box-sizing: border-box; border-radius: 28px; background: #FFFFFF; padding: 22px clamp(14px, 2.4vw, 32px); display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 22px">내가 산 번호</h2>
+<sc-for list="{{ mine }}" as="g" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 50px">
+<div style="display: flex; gap: clamp(4px, 1vw, 12px)">
+<sc-for list="{{ g.balls }}" as="b" hint-placeholder-count="6">
+<sc-if value="{{ b.hit }}" hint-placeholder-val="{{ true }}"><div class="hball" style="background-color: {{ b.bg }}; color: {{ b.fg }}">{{ b.n }}</div></sc-if>
+<sc-if value="{{ b.miss }}" hint-placeholder-val="{{ false }}"><div class="miss" style="width: clamp(38px, 3.8vw, 50px); aspect-ratio: 1; background: #DDF2FF; color: #4F5B86">{{ b.n }}</div></sc-if>
+</sc-for>
+</div>
+<span style="min-width: 48px; box-sizing: border-box; padding: 8px 10px; border-radius: 14px; background: {{ g.bg }}; font-size: 14px; font-weight: 700; text-align: center; white-space: nowrap">{{ g.result }}</span>
+</div>
+</sc-for>
+</section>
+<section style="flex: 1 1 280px; box-sizing: border-box; border-radius: 28px; background: #FFFFFF; padding: 22px 24px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 22px">이번 회차 3게임</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4F5B86">토요일 밤 9시 5분에 결과를 알려드려요.</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"m":{"editor":null},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props.m ? 'M' : '';
+const color = (n) => ['#FFC531', '#1F62C4', '#D0392F', '#5B626D', '#2B7A3C'][Math.floor((n - 1) / 10)];
+const fg = (n) => n <= 10 ? '#16204A' : '#FFFFFF';
+const win = [4, 13, 22, 26, 37, 43];
+const mine = [[[4, 13, 18, 26, 31, 45], '5등'], [[2, 10, 22, 29, 35, 41], '낙첨'], [[6, 15, 24, 32, 37, 43], '낙첨'], [[1, 12, 20, 27, 34, 42], '낙첨']];
+return {
+gen: p + 'Generate.dc.html', his: p + 'History.dc.html', set: p + 'Settings.dc.html',
+win: win.map((n) => ({ n, bg: color(n), fg: fg(n) })),
+mine: mine.map(([r, result]) => ({ result, bg: result === '낙첨' ? '#FFFFFF' : '#FFC531', balls: r.map((n) => ({ n, bg: color(n), fg: fg(n), hit: win.includes(n), miss: !win.includes(n) })) }))
+};
+}
+}
+</script>
+</body>
+</html>

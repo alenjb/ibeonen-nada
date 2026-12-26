@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설정</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0B66C3}a:hover{color:#16204A}
+.field{height:54px;box-sizing:border-box;width:100%;padding:0 18px;border:1.5px solid #7D89B5;border-radius:16px;font:500 16px 'Noto Sans KR',sans-serif;color:#16204A;background:#FFFFFF}
+.field:focus{outline:3px solid #9BD8FF;border-color:#0B66C3}
+.field::placeholder{color:#626D96}
+.sw{appearance:none;width:56px;height:32px;margin:0;border-radius:16px;background:#7D89B5;position:relative;flex:none;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#FFFFFF}
+.sw:checked{background:#0B66C3}.sw:checked::after{left:28px}
+.sw:focus-visible{outline:3px solid #16204A;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #DDF2FF; color: #16204A; font-family: 'Noto Sans KR', sans-serif; word-break: keep-all">
+<header style="max-width: 1152px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: 'Jua', sans-serif; font-size: 24px; color: #0B66C3">이번엔 나다</div>
+<nav aria-label="주 메뉴" style="display: flex; gap: 4px">
+<a href="{{ gen }}" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; color: #16204A; font-size: 15px; font-weight: 500; text-decoration: none">번호</a>
+<a href="{{ his }}" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; color: #16204A; font-size: 15px; font-weight: 500; text-decoration: none">내역</a>
+<a href="{{ set }}" aria-current="page" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; background: #16204A; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">설정</a>
+</nav>
+</header>
+<main style="max-width: 1152px; margin: 0 auto; box-sizing: border-box; padding: 8px clamp(16px, 3vw, 32px) 32px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: clamp(0px, 2vw, 24px) 0 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1.25">설정</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px">
+<section style="flex: 1 1 340px; box-sizing: border-box; border-radius: 28px; background: #FFFFFF; padding: clamp(20px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 24px">당첨 알림</h2>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">이 기기로 알림 받기</span><span style="font-size: 14px; line-height: 1.5; color: #4F5B86">아이폰은 홈 화면에 추가한 뒤 켜 주세요.</span></span>
+<input class="sw" type="checkbox" checked="{{ push }}" onChange="{{ tPush }}">
+</label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">이메일로도 받기</span><span style="font-size: 14px; line-height: 1.5; color: #4F5B86">알림을 놓쳐도 메일로 확인해요.</span></span>
+<input class="sw" type="checkbox" checked="{{ mail }}" onChange="{{ tMail }}">
+</label>
+<sc-if value="{{ mail }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="st-mail" style="font-size: 14px; font-weight: 700">받을 이메일</label>
+<input class="field" id="st-mail" type="email" autocomplete="email" placeholder="이메일 주소">
+</div>
+</sc-if>
+</section>
+<section style="flex: 1 1 340px; box-sizing: border-box; border-radius: 28px; background: #FFFFFF; padding: clamp(20px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 24px">동행복권 비밀번호</h2>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">암호화해서 저장하기</span><span style="font-size: 14px; line-height: 1.5; color: #4F5B86">끄면 저장된 비밀번호를 바로 지워요.</span></span>
+<input class="sw" type="checkbox" checked="{{ save }}" onChange="{{ tSave }}">
+</label>
+<sc-if value="{{ save }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="st-pw" style="font-size: 14px; font-weight: 700">저장할 비밀번호</label>
+<input class="field" id="st-pw" type="password" autocomplete="off">
+</div>
+</sc-if>
+<sc-if value="{{ noSave }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; padding: 16px 18px; border-radius: 18px; background: #DDF2FF; font-size: 15px; line-height: 1.6">지금은 저장하지 않아요. 구매할 때마다 입력해 주세요.</p>
+</sc-if>
+</section>
+</div>
+<a href="{{ login }}" style="align-self: flex-start; height: 48px; padding: 0 22px; display: flex; align-items: center; border-radius: 16px; background: #FFFFFF; color: #16204A; font-size: 15px; font-weight: 700; text-decoration: none">로그아웃</a>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"m":{"editor":null},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { push: true, mail: true, save: false }; }
+renderVals() {
+const p = this.props.m ? 'M' : '', s = this.state;
+return { gen: p + 'Generate.dc.html', his: p + 'History.dc.html', set: p + 'Settings.dc.html', login: p + 'Main.dc.html', push: s.push, mail: s.mail, save: s.save, noSave: !s.save, tPush: () => this.setState({ push: !s.push }), tMail: () => this.setState({ mail: !s.mail }), tSave: () => this.setState({ save: !s.save }) };
+}
+}
+</script>
+</body>
+</html>

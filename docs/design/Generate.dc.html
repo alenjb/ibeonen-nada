@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>번호 생성</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0B66C3}a:hover{color:#16204A}
+button{font-family:'Jua',sans-serif;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.ball{width:clamp(35px,3.8vw,50px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font:700 clamp(15px,1.5vw,19px)/1 'Noto Sans KR',sans-serif}
+.p1{animation:pa .45s cubic-bezier(.3,1.5,.5,1)}.p2{animation:pb .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pa{from{transform:translateY(-22px) rotate(-90deg)}}
+@keyframes pb{from{transform:translateY(-22px) rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.p1,.p2{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #DDF2FF; color: #16204A; font-family: 'Noto Sans KR', sans-serif; word-break: keep-all">
+<header style="max-width: 1152px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: 'Jua', sans-serif; font-size: 24px; color: #0B66C3">이번엔 나다</div>
+<nav aria-label="주 메뉴" style="display: flex; gap: 4px">
+<a href="{{ gen }}" aria-current="page" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; background: #16204A; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">번호</a>
+<a href="{{ his }}" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; color: #16204A; font-size: 15px; font-weight: 500; text-decoration: none">내역</a>
+<a href="{{ set }}" style="height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 22px; color: #16204A; font-size: 15px; font-weight: 500; text-decoration: none">설정</a>
+</nav>
+</header>
+<main style="max-width: 1152px; margin: 0 auto; box-sizing: border-box; padding: 8px clamp(16px, 3vw, 32px) 32px; display: flex; flex-wrap: wrap; gap: 20px">
+<section style="flex: 1 1 320px; box-sizing: border-box; border-radius: 28px; background: #82CFFF; color: #16204A; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: clamp(30px, 3vw, 38px); line-height: 1.25">몇 게임 뽑을까요?</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #16204A">10게임까지 뽑고, 5게임까지 살 수 있어요.</p>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 6px; border-radius: 20px; background: #FFFFFF; color: #16204A">
+<button type="button" aria-label="게임 수 줄이기" onClick="{{ less }}" disabled="{{ atMin }}" style="width: 48px; height: 48px; border: 0; border-radius: 16px; background: #DDF2FF; color: #16204A; font-size: 24px">−</button>
+<span aria-live="polite" style="font-family: 'Jua', sans-serif; font-size: 28px">{{ count }}게임</span>
+<button type="button" aria-label="게임 수 늘리기" onClick="{{ more }}" disabled="{{ atMax }}" style="width: 48px; height: 48px; border: 0; border-radius: 16px; background: #DDF2FF; color: #16204A; font-size: 24px">+</button>
+</div>
+<button type="button" onClick="{{ draw }}" style="height: 58px; border: 0; border-radius: 18px; background: #FFC531; box-shadow: 0 5px 0 #D99A00; color: #16204A; font-size: 21px">번호 뽑기</button>
+</div>
+<div aria-hidden="true" style="flex: 1 1 0; min-height: 0; position: relative; overflow: hidden">
+<svg viewBox="0 0 360 210" style="position: absolute; left: 0; bottom: 0; width: 100%">
+<g font-family="'Noto Sans KR', sans-serif" font-weight="700" font-size="38" text-anchor="middle">
+<circle cx="236" cy="57" r="52" fill="#2B7A3C"></circle><text x="236" y="71" fill="#FFFFFF">41</text>
+<circle cx="68" cy="154" r="52" fill="#FFC531"></circle><text x="68" y="168" fill="#16204A">8</text>
+<circle cx="180" cy="154" r="52" fill="#D0392F"></circle><text x="180" y="168" fill="#FFFFFF">27</text>
+<circle cx="292" cy="154" r="52" fill="#1F62C4"></circle><text x="292" y="168" fill="#FFFFFF">19</text>
+</g>
+</svg>
+</div>
+</section>
+<section style="flex: 999 1 340px; min-width: 0; box-sizing: border-box; border-radius: 28px; background: #FFFFFF; padding: 20px clamp(10px, 2vw, 28px) 24px; display: flex; flex-direction: column">
+<h2 style="margin: 0; padding: 0 8px 12px; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 22px">뽑은 번호</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ games }}" as="g" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: clamp(8px, 0.9vw, 12px) 6px; border-radius: 18px; background: {{ g.bg }}">
+<label style="width: 36px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none">
+<input type="checkbox" aria-label="{{ g.label }}" checked="{{ g.on }}" disabled="{{ g.off }}" onChange="{{ g.toggle }}" style="width: 22px; height: 22px; margin: 0; accent-color: #0B66C3">
+</label>
+<div class="{{ g.pop }}" style="display: flex; gap: clamp(3px, 0.9vw, 12px)">
+<sc-for list="{{ g.balls }}" as="b" hint-placeholder-count="6">
+<div class="ball" style="background-color: {{ b.bg }}; color: {{ b.fg }}">{{ b.n }}</div>
+</sc-for>
+</div>
+<a href="{{ buy }}" aria-label="{{ g.buy }}" style="min-width: 48px; height: 44px; box-sizing: border-box; padding: 0 clamp(8px, 1.6vw, 20px); display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #0B66C3; color: #0B66C3; font-size: 14px; font-weight: 700; text-decoration: none; flex: none">구매</a>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: 20px; padding: 0 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 15px; color: #4F5B86">{{ picked }}게임 선택</span><strong style="font-family: 'Jua', sans-serif; font-weight: 400; font-size: 28px">{{ total }}원</strong></div>
+<sc-if value="{{ any }}" hint-placeholder-val="{{ true }}">
+<a href="{{ buy }}" style="flex: 0 1 300px; min-width: 200px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: #0B66C3; box-shadow: 0 5px 0 #084A90; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 19px; text-decoration: none">고른 번호 구매하기</a>
+</sc-if>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; height: 56px; display: flex; align-items: center; font-size: 15px; color: #4F5B86">살 번호를 골라 주세요.</p>
+</sc-if>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"m":{"editor":null},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+constructor(p) {
+super(p);
+this.state = { count: 5, draws: 0, on: [0, 1, 3], rows: [[3, 11, 19, 28, 36, 44], [7, 14, 22, 25, 33, 41], [1, 9, 17, 30, 38, 45], [5, 12, 21, 27, 34, 42], [8, 16, 20, 29, 35, 43]] };
+}
+game() {
+const s = new Set();
+while (s.size < 6) s.add(1 + Math.floor(Math.random() * 45));
+return [...s].sort((a, b) => a - b);
+}
+renderVals() {
+const { count, on, rows, draws } = this.state;
+const p = this.props.m ? 'M' : '';
+const color = (n) => ['#FFC531', '#1F62C4', '#D0392F', '#5B626D', '#2B7A3C'][Math.floor((n - 1) / 10)];
+return {
+gen: p + 'Generate.dc.html', his: p + 'History.dc.html', set: p + 'Settings.dc.html', buy: p + 'Confirm.dc.html',
+count, atMin: count <= 1, atMax: count >= 10,
+less: () => this.setState({ count: Math.max(1, count - 1) }),
+more: () => this.setState({ count: Math.min(10, count + 1) }),
+draw: () => this.setState({ on: [], draws: draws + 1, rows: Array.from({ length: count }, () => this.game()) }),
+games: rows.map((r, i) => {
+const sel = on.includes(i);
+return { balls: r.map((n) => ({ n, bg: color(n), fg: n <= 10 ? '#16204A' : '#FFFFFF' })), on: sel, off: !sel && on.length >= 5, bg: sel ? '#DDF2FF' : '#FFFFFF', pop: draws === 0 ? '' : draws % 2 ? 'p1' : 'p2', label: (i + 1) + '번째 게임 고르기', buy: (i + 1) + '번째 게임만 구매', toggle: () => this.setState({ on: sel ? on.filter((x) => x !== i) : [...on, i] }) };
+}),
+picked: on.length, total: (on.length * 1000).toLocaleString('ko-KR'), any: on.length > 0, none: on.length === 0
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>로그인</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0B66C3}a:hover{color:#16204A}
+.field{height:54px;box-sizing:border-box;width:100%;padding:0 18px;border:1.5px solid #7D89B5;border-radius:16px;font:500 16px 'Noto Sans KR',sans-serif;color:#16204A;background:#FFFFFF}
+.field:focus{outline:3px solid #9BD8FF;border-color:#0B66C3}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FFFFFF; color: #16204A; font-family: 'Noto Sans KR', sans-serif; word-break: keep-all">
+<div style="flex: 1 1 360px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; background: #82CFFF; color: #16204A; overflow: hidden">
+<div style="padding: clamp(28px, 5vw, 64px) clamp(24px, 5vw, 64px) 0; display: flex; flex-direction: column; gap: 14px">
+<div style="font-family: 'Jua', sans-serif; font-size: 22px; color: #084A90">이번엔 나다</div>
+<h1 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: clamp(38px, 4.8vw, 64px); line-height: 1.2">번호 뽑고,<br>결과는 알림으로!</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #16204A">초대받은 친구끼리만 쓰는 공간이에요.</p>
+</div>
+<svg aria-hidden="true" viewBox="0 0 640 310" style="display: block; width: 100%">
+<g font-family="'Noto Sans KR', sans-serif" font-weight="700" font-size="38" text-anchor="middle" fill="#16204A">
+<circle cx="376" cy="60" r="52" fill="#FFC531"></circle><text x="376" y="74" fill="#16204A">7</text>
+<circle cx="208" cy="157" r="52" fill="#D0392F"></circle><text x="208" y="171" fill="#FFFFFF">25</text>
+<circle cx="320" cy="157" r="52" fill="#2B7A3C"></circle><text x="320" y="171" fill="#FFFFFF">42</text>
+<circle cx="432" cy="157" r="52" fill="#1F62C4"></circle><text x="432" y="171" fill="#FFFFFF">16</text>
+<circle cx="544" cy="157" r="52" fill="#D0392F"></circle><text x="544" y="171" fill="#FFFFFF">28</text>
+<circle cx="40" cy="254" r="52" fill="#1F62C4"></circle><text x="40" y="268" fill="#FFFFFF">11</text>
+<circle cx="152" cy="254" r="52" fill="#FFC531"></circle><text x="152" y="268" fill="#16204A">3</text>
+<circle cx="264" cy="254" r="52" fill="#5B626D"></circle><text x="264" y="268" fill="#FFFFFF">33</text>
+<circle cx="376" cy="254" r="52" fill="#D0392F"></circle><text x="376" y="268" fill="#FFFFFF">21</text>
+<circle cx="488" cy="254" r="52" fill="#FFC531"></circle><text x="488" y="268" fill="#16204A">9</text>
+<circle cx="600" cy="254" r="52" fill="#2B7A3C"></circle><text x="600" y="268" fill="#FFFFFF">45</text>
+</g>
+</svg>
+</div>
+<div style="flex: 1 1 360px; box-sizing: border-box; padding: 32px 24px; display: flex; align-items: center; justify-content: center">
+<div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 30px">로그인</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="login-id" style="font-size: 14px; font-weight: 700">동행복권 아이디</label>
+<input class="field" id="login-id" type="text" autocomplete="username">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="login-pw" style="font-size: 14px; font-weight: 700">이번엔 나다 비밀번호</label>
+<input class="field" id="login-pw" type="password" autocomplete="current-password">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4F5B86">동행복권 비밀번호가 아니라 가입할 때 정한 비밀번호예요.</p>
+</div>
+<a href="{{ gen }}" style="height: 58px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: #FFC531; box-shadow: 0 5px 0 #D99A00; color: #16204A; font-family: 'Jua', sans-serif; font-size: 20px; text-decoration: none">로그인</a>
+<a href="{{ signup }}" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700">초대 코드로 가입하기</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"m":{"editor":null},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() { const p = this.props.m ? 'M' : ''; return { gen: p + 'Generate.dc.html', signup: p + 'Signup.dc.html' }; }
+}
+</script>
+</body>
+</html>

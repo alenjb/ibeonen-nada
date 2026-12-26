@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>가입</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0B66C3}a:hover{color:#16204A}
+.field{height:54px;box-sizing:border-box;width:100%;padding:0 18px;border:1.5px solid #7D89B5;border-radius:16px;font:500 16px 'Noto Sans KR',sans-serif;color:#16204A;background:#FFFFFF}
+.field:focus{outline:3px solid #9BD8FF;border-color:#0B66C3}
+.field::placeholder{color:#626D96}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 16px clamp(16px, 3vw, 32px) 32px; background: #DDF2FF; color: #16204A; font-family: 'Noto Sans KR', sans-serif; word-break: keep-all">
+<div style="max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<header style="min-height: 44px; display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: 'Jua', sans-serif; font-size: 24px; color: #0B66C3">이번엔 나다</div>
+<a href="{{ login }}" style="height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 700">로그인으로</a>
+</header>
+<h1 style="margin: clamp(0px, 3vw, 32px) 0 4px; font-family: 'Jua', sans-serif; font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1.25">초대 코드가 있나요?</h1>
+<div style="border-radius: 28px; background: #FFFFFF; padding: clamp(20px, 3.4vw, 40px); display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px clamp(24px, 4vw, 48px)">
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="su-code" style="font-size: 14px; font-weight: 700">초대 코드</label>
+<input class="field" id="su-code" type="text" autocomplete="off" placeholder="전달받은 코드">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="su-id" style="font-size: 14px; font-weight: 700">동행복권 아이디</label>
+<input class="field" id="su-id" type="text" autocomplete="username">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="su-pw" style="font-size: 14px; font-weight: 700">이번엔 나다 비밀번호</label>
+<input class="field" id="su-pw" type="password" autocomplete="new-password">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4F5B86">동행복권 비밀번호와 다르게 정해 주세요.</p>
+</div>
+</div>
+<fieldset style="flex: 1 1 280px; min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="padding: 0 0 8px; font-size: 14px; font-weight: 700">동행복권 비밀번호를 저장할까요?</legend>
+<label style="display: flex; gap: 12px; padding: 14px 16px; border-radius: 18px; background: {{ bgNo }}; cursor: pointer">
+<input type="radio" name="save" checked="{{ noSave }}" onChange="{{ pickNo }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B66C3; flex: none">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">저장 안 함 (추천)</span><span style="font-size: 14px; line-height: 1.5; color: #4F5B86">구매할 때마다 직접 입력해요.</span></span>
+</label>
+<label style="display: flex; gap: 12px; padding: 14px 16px; border-radius: 18px; background: {{ bgYes }}; cursor: pointer">
+<input type="radio" name="save" checked="{{ save }}" onChange="{{ pickYes }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B66C3; flex: none">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">암호화해서 저장</span><span style="font-size: 14px; line-height: 1.5; color: #4F5B86">입력 없이 구매해요. 서버 관리자는 풀 수 있어요.</span></span>
+</label>
+<sc-if value="{{ save }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px">
+<label for="su-dh" style="font-size: 14px; font-weight: 700">동행복권 비밀번호</label>
+<input class="field" id="su-dh" type="password" autocomplete="off">
+</div>
+</sc-if>
+</fieldset>
+</div>
+<a href="{{ gen }}" style="height: 58px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: #FFC531; box-shadow: 0 5px 0 #D99A00; color: #16204A; font-family: 'Jua', sans-serif; font-size: 20px; text-decoration: none">가입하고 시작하기</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"m":{"editor":null},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { save: false }; }
+renderVals() {
+const p = this.props.m ? 'M' : '', s = this.state.save;
+return { login: p + 'Main.dc.html', gen: p + 'Generate.dc.html', save: s, noSave: !s, bgYes: s ? '#C9EAFF' : '#F0F9FF', bgNo: s ? '#F0F9FF' : '#C9EAFF', pickYes: () => this.setState({ save: true }), pickNo: () => this.setState({ save: false }) };
+}
+}
+</script>
+</body>
+</html>
