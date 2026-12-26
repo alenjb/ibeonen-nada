@@ -1,6 +1,7 @@
 package com.ibeonennada.nada.ticket;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,11 +9,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ibeonennada.nada.draw.DrawResult;
+import com.ibeonennada.nada.draw.DrawResultClient;
 import com.ibeonennada.nada.draw.DrawSchedule;
 import com.ibeonennada.nada.number.LottoGame;
+import com.ibeonennada.nada.prize.Prize;
 import com.ibeonennada.nada.user.User;
 import com.ibeonennada.nada.user.UserRepository;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,6 +28,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +45,7 @@ class TicketControllerTest {
     @Autowired TicketRepository tickets;
     @Autowired TicketService service;
     @Autowired DrawSchedule schedule;
+    @MockitoBean DrawResultClient client;
     private long userId;
 
     @BeforeEach
@@ -56,7 +64,7 @@ class TicketControllerTest {
         assertThat(service.recentTickets(userId)).singleElement().satisfies(ticket -> {
             assertThat(ticket.getGame()).isEqualTo(GAME);
             assertThat(ticket.getStatus()).isEqualTo(TicketStatus.PURCHASED);
-            assertThat(ticket.getPrizeRank()).isNull();
+            assertThat(ticket.getPrize()).isNull();
         });
         mvc.perform(get("/tickets")).andExpect(status().isOk());
     }
@@ -75,6 +83,23 @@ class TicketControllerTest {
             register(drawNo, "1", "2", "3", "4", "5", "6").andExpect(flash().attribute("error", "등록할 수 없는 회차예요."));
         }
         assertThat(tickets.count()).isZero();
+    }
+
+    @Test
+    void settlesPastDrawImmediately() throws Exception {
+        int drawNo = schedule.latestDrawnNo();
+        when(client.fetch(drawNo)).thenReturn(Optional.of(new DrawResult(drawNo,
+                new LottoGame(List.of(1, 7, 11, 40, 41, 42)), 45, LocalDate.of(2026, 12, 19))));
+        register(drawNo, "1", "7", "11", "22", "30", "45");
+        assertThat(service.recentTickets(userId)).singleElement()
+                .extracting(Ticket::getPrize).isEqualTo(Prize.FIFTH);
+    }
+
+    @Test
+    void keepsPastTicketWhenResultIsUnavailable() throws Exception {
+        when(client.fetch(schedule.latestDrawnNo())).thenThrow(new IllegalStateException("점검 중"));
+        register(schedule.latestDrawnNo(), "1", "7", "11", "22", "30", "45");
+        assertThat(service.recentTickets(userId)).singleElement().extracting(Ticket::getPrize).isNull();
     }
 
     @Test

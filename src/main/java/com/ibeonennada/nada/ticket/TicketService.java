@@ -1,5 +1,7 @@
 package com.ibeonennada.nada.ticket;
 
+import com.ibeonennada.nada.draw.DrawResult;
+import com.ibeonennada.nada.draw.DrawResultService;
 import com.ibeonennada.nada.draw.DrawSchedule;
 import com.ibeonennada.nada.number.LottoGame;
 import java.time.Clock;
@@ -14,11 +16,13 @@ public class TicketService {
     private static final int PAST_DRAWS = 4;
 
     private final TicketRepository tickets;
+    private final DrawResultService results;
     private final DrawSchedule schedule;
     private final Clock clock;
 
-    public TicketService(TicketRepository tickets, DrawSchedule schedule, Clock clock) {
+    public TicketService(TicketRepository tickets, DrawResultService results, DrawSchedule schedule, Clock clock) {
         this.tickets = tickets;
+        this.results = results;
         this.schedule = schedule;
         this.clock = clock;
     }
@@ -35,6 +39,15 @@ public class TicketService {
         if (!selectableDraws().contains(drawNo)) throw new TicketException("등록할 수 없는 회차예요.");
         Instant now = clock.instant();
         tickets.saveAll(games.stream().map(game -> Ticket.manual(userId, drawNo, game, now)).toList());
+        if (drawNo <= schedule.latestDrawnNo()) results.collect(drawNo).ifPresent(this::settle);
+    }
+
+    /** 결과가 나온 회차의 등수를 계산한다. 이미 계산한 번호는 건드리지 않는다. */
+    public void settle(DrawResult result) {
+        List<Ticket> unsettled =
+                tickets.findByDrawNoAndStatusAndPrizeRankIsNull(result.getDrawNo(), TicketStatus.PURCHASED);
+        unsettled.forEach(ticket -> ticket.settle(result));
+        tickets.saveAll(unsettled);
     }
 
     /** 등록할 수 있는 회차에 이미 등록한 번호 */

@@ -8,6 +8,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     List<Ticket> findByUserIdAndStatusAndDrawNoGreaterThanEqualOrderByDrawNoDescIdAsc(
             long userId, TicketStatus status, int drawNo);
 
+    List<Ticket> findByDrawNoAndStatusAndPrizeRankIsNull(int drawNo, TicketStatus status);
+
     @Transactional
     long deleteByIdAndUserIdAndSource(long id, long userId, TicketSource source);
 }

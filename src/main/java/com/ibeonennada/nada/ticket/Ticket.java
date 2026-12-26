@@ -1,6 +1,8 @@
 package com.ibeonennada.nada.ticket;
 
+import com.ibeonennada.nada.draw.DrawResult;
 import com.ibeonennada.nada.number.LottoGame;
+import com.ibeonennada.nada.prize.Prize;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -55,12 +57,19 @@ public class Ticket {
         return ticket;
     }
 
+    public void settle(DrawResult result) {
+        if (result.getDrawNo() != drawNo) throw new IllegalArgumentException("다른 회차의 결과입니다.");
+        prizeRank = Prize.of(game, result).rank();
+    }
+
+    /** 결과 확인 전이면 null */
+    public Prize getPrize() { return prizeRank == null ? null : Prize.ofRank(prizeRank); }
+
     public Long getId() { return id; }
     public Long getUserId() { return userId; }
     public int getDrawNo() { return drawNo; }
     public LottoGame getGame() { return game; }
     public TicketStatus getStatus() { return status; }
     public TicketSource getSource() { return source; }
-    public Integer getPrizeRank() { return prizeRank; }
     public Instant getPurchasedAt() { return purchasedAt; }
 }
