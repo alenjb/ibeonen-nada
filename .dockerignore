@@ -1,0 +1,7 @@
+# 필요한 것만 넣는다. .env가 이미지에 들어가면 안 된다.
+*
+!gradlew
+!gradle
+!build.gradle
+!settings.gradle
+!src/main

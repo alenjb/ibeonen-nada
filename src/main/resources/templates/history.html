@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/layout :: head('내역')}"></head>
+  <body>
+    <header th:replace="~{fragments/layout :: header('history')}"></header>
+    <main class="app-main">
+      <section class="result-card" th:if="${latest == null}">
+        <h1>아직 확인한 결과가 없어요</h1>
+      </section>
+      <section class="result-card" th:if="${latest != null}" th:with="summary=${latest.summary()}">
+        <div class="result-title">
+          <p th:text="|${latest.drawNo}회 결과 (${#temporals.format(latest.drawnAt, 'M월 d일')})|"></p>
+          <h1 th:if="${latest.tickets.isEmpty()}">등록한 번호가 없어요</h1>
+          <h1 th:if="${!latest.tickets.isEmpty() and !summary.best().isWin()}">아쉽지만 낙첨이에요</h1>
+          <h1 th:if="${summary.best().isWin()}">
+            <span th:text="|${summary.best().label()} 당첨!|"></span>
+            <span class="result-amount" th:if="${summary.fixedAmount() > 0}"
+                  th:text="|${#numbers.formatInteger(summary.fixedAmount(), 1, 'COMMA')}원|"></span>
+          </h1>
+          <p th:if="${summary.best().isWin() and summary.fixedAmount() == 0}">당첨금은 동행복권에서 확인해 주세요.</p>
+        </div>
+        <div class="result-numbers">
+          <h2>당첨 번호 + 보너스</h2>
+          <div>
+            <span th:replace="~{fragments/balls :: balls(${latest.result.game.numbers()}, null)}"></span>
+            <span class="plus" aria-hidden="true">+</span>
+            <span class="ball" th:classappend="|ball-${(latest.result.bonus - 1) / 10}|"
+                  th:text="${latest.result.bonus}"></span>
+          </div>
+        </div>
+      </section>
+      <div class="columns">
+        <section class="panel history-past">
+          <h2>내가 산 번호</h2>
+          <p class="empty" th:if="${past.isEmpty()}">추첨이 끝난 번호가 여기에 쌓여요.</p>
+          <div class="history-draw" th:each="draw : ${past}">
+            <h3 th:text="|${draw.drawNo}회 · ${#temporals.format(draw.drawnAt, 'yyyy.MM.dd')}|"></h3>
+            <ul>
+              <li th:each="ticket : ${draw.tickets}">
+                <span th:replace="~{fragments/balls :: balls(${ticket.game.numbers()}, ${draw.hits(ticket)})}"></span>
+                <span class="prize" th:classappend="${ticket.prize != null and ticket.prize.isWin()} ? 'prize-win'"
+                      th:text="${ticket.prize == null} ? '확인 중' : ${ticket.prize.label()}"></span>
+              </li>
+            </ul>
+          </div>
+        </section>
+        <section class="panel history-current">
+          <h2 th:text="|이번 ${current.drawNo}회 ${current.tickets.size()}게임|"></h2>
+          <p class="empty">토요일 밤 9시 5분부터 결과를 확인해요.</p>
+          <div class="history-draw" th:unless="${current.tickets.isEmpty()}">
+            <ul>
+              <li th:each="ticket : ${current.tickets}">
+                <span th:replace="~{fragments/balls :: balls(${ticket.game.numbers()}, null)}"></span>
+              </li>
+            </ul>
+          </div>
+          <a class="text-link history-link" th:href="@{/tickets}">번호 등록하고 지우기</a>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

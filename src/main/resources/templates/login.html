@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/layout :: head('로그인')}"></head>
+  <body>
+    <main class="login-page">
+      <section class="login-intro">
+        <div class="login-copy">
+          <div class="logo">이번엔 나다</div>
+          <h1>번호 뽑고,<br />결과는 알림으로!</h1>
+          <p>초대받은 친구끼리만 쓰는 공간이에요.</p>
+        </div>
+        <svg class="login-balls" aria-hidden="true" viewBox="0 0 640 310">
+          <g font-weight="700" font-size="38" text-anchor="middle" fill="#FFFFFF">
+            <circle cx="376" cy="60" r="52" fill="#FFC531" /><text x="376" y="74" fill="#16204A">7</text>
+            <circle cx="208" cy="157" r="52" fill="#D0392F" /><text x="208" y="171">25</text>
+            <circle cx="320" cy="157" r="52" fill="#2B7A3C" /><text x="320" y="171">42</text>
+            <circle cx="432" cy="157" r="52" fill="#1F62C4" /><text x="432" y="171">16</text>
+            <circle cx="544" cy="157" r="52" fill="#D0392F" /><text x="544" y="171">28</text>
+            <circle cx="40" cy="254" r="52" fill="#1F62C4" /><text x="40" y="268">11</text>
+            <circle cx="152" cy="254" r="52" fill="#FFC531" /><text x="152" y="268" fill="#16204A">3</text>
+            <circle cx="264" cy="254" r="52" fill="#5B626D" /><text x="264" y="268">33</text>
+            <circle cx="376" cy="254" r="52" fill="#D0392F" /><text x="376" y="268">21</text>
+            <circle cx="488" cy="254" r="52" fill="#FFC531" /><text x="488" y="268" fill="#16204A">9</text>
+            <circle cx="600" cy="254" r="52" fill="#2B7A3C" /><text x="600" y="268">45</text>
+          </g>
+        </svg>
+      </section>
+      <section class="login-panel">
+        <form class="login-form" method="post" th:action="@{/login}">
+          <h2>로그인</h2>
+          <p class="message message-error" role="alert" th:if="${param.error}">아이디 또는 비밀번호가 맞지 않아요.</p>
+          <p class="message message-error" role="alert" th:if="${param.blocked}">시도가 너무 많아요. 15분 뒤에 다시 시도해 주세요.</p>
+          <p class="message" role="status" th:if="${param.expired}">시간이 지나 연결이 끊겼어요. 다시 로그인해 주세요.</p>
+          <p class="message" role="status" th:if="${param.logout}">로그아웃했어요.</p>
+          <p class="message" role="status" th:if="${param.signup}">가입했어요. 이제 로그인해 주세요.</p>
+          <div class="field-group">
+            <label for="login-id">동행복권 아이디</label>
+            <input class="field" id="login-id" name="dhLoginId" type="text" required
+                   autocomplete="username" autocapitalize="none" />
+          </div>
+          <div class="field-group">
+            <label for="login-password">이번엔 나다 비밀번호</label>
+            <input class="field" id="login-password" name="password" type="password" required
+                   autocomplete="current-password" aria-describedby="login-password-hint" />
+            <p class="hint" id="login-password-hint">동행복권 비밀번호가 아니라 가입할 때 정한 비밀번호예요.</p>
+          </div>
+          <button class="button-primary" type="submit">로그인</button>
+          <a class="text-link" th:href="@{/signup}">초대 코드로 가입하기</a>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
