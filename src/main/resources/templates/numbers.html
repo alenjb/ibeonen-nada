@@ -33,24 +33,25 @@
       </section>
       <section class="games-card">
         <h2>뽑은 번호</h2>
+        <p class="message message-error" role="alert" th:if="${error}" th:text="${error}"></p>
         <p class="games-empty" th:if="${games.isEmpty()}">아직 뽑은 번호가 없어요. 게임 수를 정하고 번호를 뽑아 보세요.</p>
-        <th:block th:unless="${games.isEmpty()}">
+        <form method="post" th:action="@{/numbers/purchased}" th:unless="${games.isEmpty()}">
+          <input type="hidden" name="drawNo" th:value="${drawNo}" />
           <ul class="games" id="games" th:classappend="${drawn} ? 'drawn'">
             <li th:each="game, row : ${games}">
               <label class="game">
-                <input type="checkbox" autocomplete="off" th:aria-label="|${row.count}번째 게임 고르기|" />
-                <span class="balls">
-                  <span class="ball" th:each="number : ${game.numbers()}"
-                        th:classappend="|ball-${(number - 1) / 10}|" th:text="${number}"></span>
-                </span>
+                <input type="checkbox" name="games" th:value="${row.index}" autocomplete="off" th:aria-label="|${row.count}번째 게임 고르기|" />
+                <span th:replace="~{fragments/balls :: balls(${game.numbers()})}"></span>
               </label>
             </li>
           </ul>
           <div class="selection" aria-live="polite">
             <p><span id="picked-count">0</span>게임 선택 <strong id="picked-total">0원</strong></p>
-            <p class="hint">구매 기능은 준비 중이에요.</p>
+            <button class="button-primary" id="register-picked" type="submit">직접 산 번호로 등록</button>
           </div>
-        </th:block>
+          <p class="games-hint" th:text="|동행복권이나 판매점에서 산 번호를 등록하면 ${drawNo}회 결과를 확인해 드려요.|"></p>
+        </form>
+        <p class="games-link"><a class="text-link" th:href="@{/tickets}">다른 번호 직접 등록하기</a></p>
       </section>
     </main>
     <script th:src="@{/js/numbers.js}"></script>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/layout :: head('산 번호 등록')}"></head>
+  <body>
+    <header th:replace="~{fragments/layout :: header('tickets')}"></header>
+    <main class="app-main">
+      <h1>산 번호 등록</h1>
+      <p class="message" role="status" th:if="${notice}" th:text="${notice}"></p>
+      <p class="message message-error" role="alert" th:if="${error}" th:text="${error}"></p>
+      <div class="columns">
+        <section class="panel">
+          <form method="post" th:action="@{/tickets}">
+            <div class="field-group">
+              <label for="draw-no">회차</label>
+              <select class="field" id="draw-no" name="drawNo">
+                <option th:each="draw : ${draws}" th:value="${draw}" th:selected="${draw == enteredDrawNo}"
+                        th:text="|${draw}회 (${#temporals.format(schedule.dateOf(draw), 'M월 d일')} 추첨)|"></option>
+              </select>
+            </div>
+            <fieldset class="number-fields">
+              <legend>번호 6개</legend>
+              <input class="field" th:each="i : ${#numbers.sequence(0, 5)}" name="numbers" type="number"
+                     inputmode="numeric" min="1" max="45" required autocomplete="off"
+                     th:aria-label="|${i + 1}번째 번호|"
+                     th:value="${enteredNumbers != null and i < enteredNumbers.size()} ? ${enteredNumbers[i]}" />
+            </fieldset>
+            <button class="button-primary" type="submit">등록하기</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>등록한 번호</h2>
+          <p class="empty" th:if="${tickets.isEmpty()}">최근 5개 회차에 등록한 번호가 없어요.</p>
+          <ul class="ticket-list">
+            <li th:each="ticket : ${tickets}">
+              <span class="ticket-draw" th:text="|${ticket.drawNo}회|"></span>
+              <span th:replace="~{fragments/balls :: balls(${ticket.game.numbers()})}"></span>
+              <form method="post" th:action="@{/tickets/{id}/delete(id=${ticket.id})}">
+                <button class="button-small" type="submit" th:aria-label="|${ticket.drawNo}회 번호 지우기|">지우기</button>
+              </form>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -47,6 +47,6 @@ public class SettingsController {
     }
 
     private long userId(Principal principal) {
-        return users.findByDhLoginId(principal.getName()).orElseThrow().getId();
+        return users.getCurrent(principal).getId();
     }
 }

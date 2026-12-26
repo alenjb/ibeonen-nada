@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <span class="balls" th:fragment="balls(numbers)">
+      <span class="ball" th:each="number : ${numbers}"
+            th:classappend="|ball-${(number - 1) / 10}|" th:text="${number}"></span>
+    </span>
+  </body>
+</html>

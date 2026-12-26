@@ -25,6 +25,7 @@ if (games) {
   const updateSelection = () => {
     const picked = boxes.filter((box) => box.checked).length;
     boxes.forEach((box) => (box.disabled = !box.checked && picked >= MAX_PICKS));
+    document.getElementById("register-picked").disabled = picked === 0;
     document.getElementById("picked-count").textContent = picked;
     document.getElementById("picked-total").textContent = `${(picked * PRICE).toLocaleString("ko-KR")}원`;
   };

@@ -634,3 +634,120 @@ a:hover {
     transform: translateY(-22px);
   }
 }
+
+.games-card .message {
+  margin: 0 8px 12px;
+}
+
+.selection .button-primary {
+  width: auto;
+  flex: 0 1 300px;
+  min-width: 220px;
+}
+
+.button-primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.games-hint {
+  padding: 16px 8px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.games-link {
+  display: flex;
+  padding: 8px 8px 0;
+}
+
+/* 산 번호 등록 */
+.columns {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.columns > .panel {
+  flex: 1 1 340px;
+  min-width: 0;
+  max-width: none;
+}
+
+.number-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.number-fields legend {
+  padding: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.number-fields .field {
+  padding: 0;
+  text-align: center;
+  appearance: textfield;
+}
+
+.number-fields .field::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ticket-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+}
+
+.ticket-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ticket-list .balls {
+  gap: 4px;
+}
+
+.ticket-list .ball {
+  width: 35px;
+  font-size: 15px;
+}
+
+.ticket-draw {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.button-small {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  font: 700 14px var(--body-font);
+  cursor: pointer;
+}
