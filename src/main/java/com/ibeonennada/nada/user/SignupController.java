@@ -1,5 +1,6 @@
 package com.ibeonennada.nada.user;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,9 +23,10 @@ public class SignupController {
                          @RequestParam String dhLoginId,
                          @RequestParam String password,
                          @RequestParam(required = false) String email,
+                         HttpServletRequest request,
                          Model model) {
         try {
-            signupService.signup(inviteCode, dhLoginId, password, email);
+            signupService.signup(request.getRemoteAddr(), inviteCode, dhLoginId, password, email);
             return "redirect:/login?signup=success";
         } catch (SignupException exception) {
             model.addAttribute("error", exception.getMessage());

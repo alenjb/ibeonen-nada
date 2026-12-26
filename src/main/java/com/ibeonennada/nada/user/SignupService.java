@@ -1,71 +1,69 @@
 package com.ibeonennada.nada.user;
 
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import com.ibeonennada.nada.security.AttemptLimiter;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SignupService {
+    /** BCrypt가 처리할 수 있는 최대 길이 */
+    private static final int MAX_PASSWORD_BYTES = 72;
+
     private final UserRepository users;
+    private final PasswordEncoder passwordEncoder;
+    private final AttemptLimiter attemptLimiter;
     private final String inviteCode;
     private final int maxUsers;
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    private final Clock clock;
-    private final Map<String, FailureWindow> failures = new ConcurrentHashMap<>();
 
     public SignupService(UserRepository users,
+                         PasswordEncoder passwordEncoder,
+                         AttemptLimiter attemptLimiter,
                          @Value("${INVITE_CODE:}") String inviteCode,
-                         @Value("${MAX_USERS:2}") int maxUsers,
-                         Clock clock) {
+                         @Value("${MAX_USERS:2}") int maxUsers) {
         this.users = users;
+        this.passwordEncoder = passwordEncoder;
+        this.attemptLimiter = attemptLimiter;
         this.inviteCode = inviteCode;
         this.maxUsers = maxUsers;
-        this.clock = clock;
     }
 
-    @Transactional
-    public void signup(String suppliedInviteCode, String dhLoginId, String password, String email) {
-        String key = dhLoginId == null ? "anonymous" : dhLoginId.trim().toLowerCase();
-        if (isBlocked(key)) throw new SignupException("잠시 후 다시 시도해 주세요.");
-        if (inviteCode.isBlank() || !inviteCode.equals(suppliedInviteCode)) {
-            recordFailure(key);
+    /** 동시에 가입해도 인원 제한을 넘지 않도록 한 번에 하나씩 처리한다. 서버 한 대로 운영하는 것을 전제로 한다. */
+    public synchronized void signup(String clientAddress, String suppliedInviteCode, String dhLoginId,
+                                    String password, String email) {
+        checkInviteCode(clientAddress, suppliedInviteCode);
+        if (users.count() >= maxUsers) throw new SignupException("가입 가능한 인원이 모두 찼습니다.");
+
+        String loginId = dhLoginId == null ? "" : dhLoginId.trim();
+        String normalizedEmail = email == null || email.isBlank() ? null : email.trim();
+        validate(loginId, password, normalizedEmail);
+        if (users.existsByDhLoginId(loginId)) throw new SignupException("이미 사용 중인 동행복권 아이디입니다.");
+
+        users.save(new User(loginId, passwordEncoder.encode(password), normalizedEmail));
+    }
+
+    private void checkInviteCode(String clientAddress, String supplied) {
+        String key = "signup:" + clientAddress;
+        if (!attemptLimiter.tryAcquire(key)) {
+            throw new SignupException("시도가 너무 많아요. 15분 뒤에 다시 시도해 주세요.");
+        }
+        if (inviteCode.isBlank() || supplied == null || !MessageDigest.isEqual(
+                inviteCode.getBytes(StandardCharsets.UTF_8), supplied.trim().getBytes(StandardCharsets.UTF_8))) {
             throw new SignupException("초대 코드가 올바르지 않습니다.");
         }
-        if (users.count() >= maxUsers) throw new SignupException("가입 가능한 인원이 모두 찼습니다.");
-        String normalizedId = dhLoginId == null ? "" : dhLoginId.trim();
-        if (normalizedId.isBlank() || password == null || password.length() < 8) {
+        attemptLimiter.reset(key);
+    }
+
+    private static void validate(String loginId, String password, String email) {
+        if (loginId.isEmpty() || password == null || password.length() < 8) {
             throw new SignupException("아이디와 8자 이상 비밀번호를 입력해 주세요.");
         }
-        if (users.existsByDhLoginId(normalizedId)) {
-            recordFailure(key);
-            throw new SignupException("이미 사용 중인 동행복권 아이디입니다.");
+        if (loginId.length() > 100) throw new SignupException("아이디가 너무 깁니다.");
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new SignupException("비밀번호가 너무 깁니다. 영문 기준 72자까지 쓸 수 있어요.");
         }
-        users.save(new User(normalizedId, passwordEncoder.encode(password),
-                email == null || email.isBlank() ? null : email.trim()));
-        failures.remove(key);
+        if (email != null && email.length() > 255) throw new SignupException("이메일이 너무 깁니다.");
     }
-
-    private boolean isBlocked(String key) {
-        FailureWindow window = failures.get(key);
-        return window != null && window.count >= 5
-                && Duration.between(window.startedAt, clock.instant()).compareTo(Duration.ofMinutes(15)) < 0;
-    }
-
-    private void recordFailure(String key) {
-        Instant now = clock.instant();
-        failures.compute(key, (ignored, window) -> {
-            if (window == null || Duration.between(window.startedAt, now).compareTo(Duration.ofMinutes(15)) >= 0) {
-                return new FailureWindow(now, 1);
-            }
-            return new FailureWindow(window.startedAt, window.count + 1);
-        });
-    }
-
-    private record FailureWindow(Instant startedAt, int count) {}
 }

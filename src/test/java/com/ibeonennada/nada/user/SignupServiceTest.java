@@ -1,44 +1,74 @@
 package com.ibeonennada.nada.user;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ibeonennada.nada.security.AttemptLimiter;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
+@Transactional
 class SignupServiceTest {
+    private static final String IP = "192.0.2.1";
+
     @Autowired UserRepository users;
+    @Autowired PasswordEncoder passwordEncoder;
+    private SignupService service;
 
-    @Test
-    @Transactional
-    void signupRejectsWrongInviteCodeAndStoresBcryptPassword() {
-        Clock clock = Clock.fixed(Instant.parse("2026-12-26T00:00:00Z"), ZoneOffset.UTC);
-        SignupService wrongService = new SignupService(users, "secret", 2, clock);
-        assertThatThrownBy(() -> wrongService.signup("wrong", "lotto1", "password1", null))
-                .isInstanceOf(SignupException.class);
-
-        SignupService service = new SignupService(users, "secret", 2, clock);
-        service.signup("secret", "lotto1", "password1", "lotto@example.com");
-
-        User saved = users.findByDhLoginId("lotto1").orElseThrow();
-        assertThat(saved.getPasswordHash()).startsWith("$2a$");
+    @BeforeEach
+    void setUp() {
+        service = new SignupService(users, passwordEncoder, new AttemptLimiter(Clock.systemUTC()), "secret", 2);
     }
 
     @Test
-    @Transactional
-    void signupRejectsWhenUserLimitIsReached() {
+    void storesBcryptPassword() {
+        service.signup(IP, "secret", " lotto1 ", "password1", "lotto@example.com");
+
+        User saved = users.findByDhLoginId("lotto1").orElseThrow();
+        assertThat(saved.getPasswordHash()).startsWith("$2a$");
+        assertThat(passwordEncoder.matches("password1", saved.getPasswordHash())).isTrue();
+    }
+
+    @Test
+    void rejectsWrongInviteCode() {
+        assertRejected("wrong", "lotto1", "password1", "초대 코드가 올바르지 않습니다.");
+        assertThat(users.count()).isZero();
+    }
+
+    @Test
+    void rejectsEveryoneWhenInviteCodeIsNotConfigured() {
+        service = new SignupService(users, passwordEncoder, new AttemptLimiter(Clock.systemUTC()), "", 2);
+        assertRejected("", "lotto1", "password1", "초대 코드가 올바르지 않습니다.");
+    }
+
+    @Test
+    void changingLoginIdDoesNotBypassInviteCodeLimit() {
+        for (int i = 0; i < 5; i++) assertRejected("wrong", "lotto" + i, "password1", "초대 코드가 올바르지 않습니다.");
+        assertRejected("secret", "lotto9", "password1", "시도가 너무 많아요. 15분 뒤에 다시 시도해 주세요.");
+    }
+
+    @Test
+    void rejectsWhenUserLimitIsReached() {
         users.save(new User("one", "hash", null));
         users.save(new User("two", "hash", null));
-        SignupService service = new SignupService(users, "secret", 2,
-                Clock.fixed(Instant.parse("2026-12-26T00:00:00Z"), ZoneOffset.UTC));
-        assertThatThrownBy(() -> service.signup("secret", "three", "password1", null))
-                .isInstanceOf(SignupException.class)
-                .hasMessage("가입 가능한 인원이 모두 찼습니다.");
+        assertRejected("secret", "three", "password1", "가입 가능한 인원이 모두 찼습니다.");
+    }
+
+    @Test
+    void rejectsInvalidInput() {
+        assertRejected("secret", "lotto1", "short", "아이디와 8자 이상 비밀번호를 입력해 주세요.");
+        assertRejected("secret", "a".repeat(101), "password1", "아이디가 너무 깁니다.");
+        assertRejected("secret", "lotto1", "a".repeat(73), "비밀번호가 너무 깁니다. 영문 기준 72자까지 쓸 수 있어요.");
+    }
+
+    private void assertRejected(String code, String loginId, String password, String message) {
+        assertThatThrownBy(() -> service.signup(IP, code, loginId, password, null))
+                .isInstanceOf(SignupException.class).hasMessage(message);
     }
 }
