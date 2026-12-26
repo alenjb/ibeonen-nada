@@ -55,6 +55,7 @@ a:hover {
   color: var(--link);
   font-family: var(--title-font);
   font-size: 24px;
+  text-decoration: none;
 }
 
 .text-link {
@@ -128,6 +129,107 @@ a:hover {
 .message-error {
   background: #fdecea;
   box-shadow: inset 4px 0 0 var(--danger);
+}
+
+.button-plain {
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  font: 700 15px var(--body-font);
+  cursor: pointer;
+}
+
+/* 로그인한 뒤의 화면 */
+.app-header,
+.app-main {
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+.app-header {
+  padding: 16px clamp(16px, 3vw, 32px);
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-main {
+  padding: 8px clamp(16px, 3vw, 32px) 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.app-main > h1 {
+  margin-top: clamp(0px, 2vw, 24px);
+  font-size: clamp(32px, 4vw, 48px);
+}
+
+/* 로그인 */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  background: #fff;
+}
+
+.login-intro {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.login-copy {
+  padding: clamp(28px, 5vw, 64px) clamp(24px, 5vw, 64px) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  line-height: 1.6;
+}
+
+.login-copy .logo {
+  color: #084a90;
+  font-size: 22px;
+  line-height: normal;
+}
+
+.login-copy h1 {
+  font-size: clamp(38px, 4.8vw, 64px);
+  line-height: 1.2;
+}
+
+.login-balls {
+  display: block;
+  width: 100%;
+}
+
+.login-panel {
+  flex: 1 1 360px;
+  padding: 32px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-form h2 {
+  font-size: 30px;
 }
 
 /* 가입 */

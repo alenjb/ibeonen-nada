@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/layout :: head('홈')}"></head>
+  <body>
+    <header class="app-header">
+      <a class="logo" th:href="@{/}">이번엔 나다</a>
+    </header>
+    <main class="app-main">
+      <h1>반가워요!</h1>
+      <form method="post" th:action="@{/logout}">
+        <button class="button-plain" type="submit">로그아웃</button>
+      </form>
+    </main>
+  </body>
+</html>
