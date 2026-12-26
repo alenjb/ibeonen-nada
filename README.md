@@ -3,12 +3,12 @@
 로또 6/45 번호를 뽑고, 당첨 결과를 알림으로 받는 웹 서비스입니다.
 초대받은 사람만 쓰는 비공개 서비스이며, 모바일과 PC를 모두 지원합니다.
 
-> 현재 기획과 화면 시안이 끝난 상태이며, 아직 실행할 수 있는 코드는 없습니다.
+> 현재 1단계(회원과 번호 생성)까지 개발했습니다.
 
 ## 기능
 
-- [ ] 초대 코드 가입과 로그인
-- [ ] 로또 번호 1~10게임 자동 생성
+- [x] 초대 코드 가입과 로그인
+- [x] 로또 번호 1~10게임 자동 생성
 - [ ] 당첨 확인과 토요일 21:05 알림 (웹 푸시, 이메일)
 - [ ] 동행복권 구매 연동 (약관 확인 후 진행)
 
@@ -18,7 +18,23 @@ Java 21, Spring Boot, Spring Security, Thymeleaf, PostgreSQL, Gradle, Docker
 
 ## 실행 방법
 
-1단계 개발이 끝나면 추가합니다. 필요한 환경 변수는 [`.env.example`](.env.example)에 있습니다.
+Java 21과 Docker가 필요합니다.
+
+1. `cp .env.example .env`로 복사하고 값을 채웁니다.
+   - `INVITE_CODE`: 비어 있으면 아무도 가입할 수 없습니다.
+   - `DB_USERNAME`, `DB_PASSWORD`: 로컬에서는 [`compose.yaml`](compose.yaml)의 값을 씁니다.
+   - `CREDENTIAL_KEY`: 비어 있으면 동행복권 비밀번호 저장만 쓸 수 없습니다. 바꾸면 이미 저장된 비밀번호를 풀 수 없습니다.
+2. DB와 서버를 실행합니다.
+
+   ```sh
+   docker compose up -d
+   set -a; source .env; set +a
+   ./gradlew bootRun
+   ```
+
+3. http://localhost:8080/signup 에서 가입합니다.
+
+테스트는 `./gradlew test`로 실행하며, DB를 따로 띄우지 않아도 됩니다.
 
 ## 문서
 
