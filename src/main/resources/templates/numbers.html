@@ -41,7 +41,7 @@
             <li th:each="game, row : ${games}">
               <label class="game">
                 <input type="checkbox" name="games" th:value="${row.index}" autocomplete="off" th:aria-label="|${row.count}번째 게임 고르기|" />
-                <span th:replace="~{fragments/balls :: balls(${game.numbers()})}"></span>
+                <span th:replace="~{fragments/balls :: balls(${game.numbers()}, null)}"></span>
               </label>
             </li>
           </ul>

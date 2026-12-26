@@ -177,7 +177,7 @@ a:hover {
 
 .app-nav a {
   height: 44px;
-  padding: 0 16px;
+  padding: 0 clamp(12px, 3vw, 16px);
   display: flex;
   align-items: center;
   border-radius: 22px;
@@ -750,4 +750,116 @@ a:hover {
   color: var(--text);
   font: 700 14px var(--body-font);
   cursor: pointer;
+}
+
+/* 내역 */
+.ball-miss {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.result-card {
+  width: 100%;
+  padding: clamp(24px, 3.4vw, 44px) clamp(16px, 3.4vw, 44px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-radius: 28px;
+  background: var(--card);
+  font-size: 15px;
+}
+
+.result-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.result-card h1 {
+  font-size: clamp(30px, 4vw, 50px);
+  line-height: 1.2;
+}
+
+.result-amount {
+  display: block;
+  color: #084a90;
+}
+
+.result-numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.result-numbers h2 {
+  font: 700 15px var(--body-font);
+}
+
+.result-numbers > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.8vw, 10px);
+}
+
+.result-numbers .balls {
+  gap: inherit;
+}
+
+.plus {
+  font: 22px var(--title-font);
+}
+
+.columns > .history-past {
+  flex: 999 1 340px;
+}
+
+.columns > .history-current {
+  flex: 1 1 340px;
+}
+
+.history-draw h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.history-draw ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.history-draw li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.history-current .ball {
+  width: 38px;
+  font-size: 16px;
+}
+
+.prize {
+  min-width: 48px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.prize-win {
+  background: var(--primary);
+}
+
+.history-link {
+  align-self: flex-start;
 }

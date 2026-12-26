@@ -1,9 +1,11 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
   <body>
-    <span class="balls" th:fragment="balls(numbers)">
+    <!--/* hits가 null이면 모두 색칠하고, 아니면 hits에 있는 번호만 색칠한다. */-->
+    <span class="balls" th:fragment="balls(numbers, hits)">
       <span class="ball" th:each="number : ${numbers}"
-            th:classappend="|ball-${(number - 1) / 10}|" th:text="${number}"></span>
+            th:classappend="${hits == null or hits.contains(number)} ? |ball-${(number - 1) / 10}| : 'ball-miss'"
+            th:text="${number}"></span>
     </span>
   </body>
 </html>
