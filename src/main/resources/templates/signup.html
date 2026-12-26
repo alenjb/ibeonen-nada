@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가입 · 이번엔 나다</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main class="auth-shell">
+<section class="auth-card"><h1>이번엔 나다</h1><p>초대받은 사람만 가입할 수 있어요.</p>
+<div class="error" th:if="${error}" th:text="${error}"></div>
+<form method="post" th:action="@{/signup}"><label>초대 코드<input name="inviteCode" type="password" required autocomplete="off"></label>
+<label>동행복권 아이디<input name="dhLoginId" th:value="${dhLoginId}" required></label>
+<label>서비스 비밀번호<input name="password" type="password" minlength="8" required></label>
+<label>이메일<input name="email" type="email" th:value="${email}"></label>
+<button class="primary" type="submit">가입하기</button></form>
+</section></main></body></html>
