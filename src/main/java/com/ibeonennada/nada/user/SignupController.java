@@ -23,15 +23,19 @@ public class SignupController {
                          @RequestParam String dhLoginId,
                          @RequestParam String password,
                          @RequestParam(required = false) String email,
+                         @RequestParam(defaultValue = "false") boolean saveCredential,
+                         @RequestParam(defaultValue = "") String lotteryPassword,
                          HttpServletRequest request,
                          Model model) {
         try {
-            signupService.signup(request.getRemoteAddr(), inviteCode, dhLoginId, password, email);
+            signupService.signup(request.getRemoteAddr(), inviteCode, dhLoginId, password, email,
+                    saveCredential ? lotteryPassword : null);
             return "redirect:/login?signup=success";
         } catch (SignupException exception) {
             model.addAttribute("error", exception.getMessage());
             model.addAttribute("dhLoginId", dhLoginId);
             model.addAttribute("email", email);
+            model.addAttribute("saveCredential", saveCredential);
             return "signup";
         }
     }

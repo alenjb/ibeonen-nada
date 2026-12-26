@@ -23,8 +23,6 @@
                 <input class="field" id="login-id" name="dhLoginId" type="text" required maxlength="100"
                        autocomplete="username" autocapitalize="none" th:value="${dhLoginId}" />
               </div>
-            </div>
-            <div class="signup-column">
               <div class="field-group">
                 <label for="password">이번엔 나다 비밀번호</label>
                 <input class="field" id="password" name="password" type="password" required
@@ -37,6 +35,28 @@
                        autocomplete="email" th:value="${email}" />
               </div>
             </div>
+            <fieldset class="signup-column save-choice">
+              <legend>동행복권 비밀번호를 저장할까요?</legend>
+              <label class="choice">
+                <input type="radio" name="saveCredential" value="false" th:checked="${saveCredential != true}" />
+                <span>
+                  <strong>저장 안 함 (추천)</strong>
+                  <span>구매할 때마다 직접 입력해요.</span>
+                </span>
+              </label>
+              <label class="choice">
+                <input class="reveals" type="radio" name="saveCredential" value="true" th:checked="${saveCredential == true}" />
+                <span>
+                  <strong>암호화해서 저장</strong>
+                  <span>입력 없이 구매해요. 서버 관리자는 풀 수 있어요.</span>
+                </span>
+              </label>
+              <div class="field-group revealed">
+                <label for="lottery-password">동행복권 비밀번호</label>
+                <input class="field" id="lottery-password" name="lotteryPassword" type="password"
+                       maxlength="100" autocomplete="off" />
+              </div>
+            </fieldset>
           </div>
           <button class="button-primary" type="submit">가입하기</button>
         </form>

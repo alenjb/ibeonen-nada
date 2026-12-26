@@ -1,11 +1,14 @@
 package com.ibeonennada.nada.user;
 
+import com.ibeonennada.nada.credential.CredentialException;
+import com.ibeonennada.nada.credential.CredentialService;
 import com.ibeonennada.nada.security.AttemptLimiter;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class SignupService {
@@ -15,24 +18,34 @@ public class SignupService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final AttemptLimiter attemptLimiter;
+    private final CredentialService credentials;
+    private final TransactionTemplate transaction;
     private final String inviteCode;
     private final int maxUsers;
 
     public SignupService(UserRepository users,
                          PasswordEncoder passwordEncoder,
                          AttemptLimiter attemptLimiter,
+                         CredentialService credentials,
+                         TransactionTemplate transaction,
                          @Value("${INVITE_CODE:}") String inviteCode,
                          @Value("${MAX_USERS:2}") int maxUsers) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.attemptLimiter = attemptLimiter;
+        this.credentials = credentials;
+        this.transaction = transaction;
         this.inviteCode = inviteCode;
         this.maxUsers = maxUsers;
     }
 
-    /** 동시에 가입해도 인원 제한을 넘지 않도록 한 번에 하나씩 처리한다. 서버 한 대로 운영하는 것을 전제로 한다. */
+    /**
+     * 동시에 가입해도 인원 제한을 넘지 않도록 한 번에 하나씩 처리한다. 서버 한 대로 운영하는 것을 전제로 한다.
+     *
+     * @param lotteryPassword 저장에 동의했을 때만 넘긴다. 동의하지 않았으면 null
+     */
     public synchronized void signup(String clientAddress, String suppliedInviteCode, String dhLoginId,
-                                    String password, String email) {
+                                    String password, String email, String lotteryPassword) {
         checkInviteCode(clientAddress, suppliedInviteCode);
         if (users.count() >= maxUsers) throw new SignupException("가입 가능한 인원이 모두 찼습니다.");
 
@@ -41,7 +54,13 @@ public class SignupService {
         validate(loginId, password, normalizedEmail);
         if (users.existsByDhLoginId(loginId)) throw new SignupException("이미 사용 중인 동행복권 아이디입니다.");
 
-        users.save(new User(loginId, passwordEncoder.encode(password), normalizedEmail));
+        if (lotteryPassword != null) validateLotteryPassword(lotteryPassword);
+
+        User user = new User(loginId, passwordEncoder.encode(password), normalizedEmail);
+        transaction.executeWithoutResult(status -> {
+            users.save(user);
+            if (lotteryPassword != null) credentials.save(user.getId(), lotteryPassword);
+        });
     }
 
     private void checkInviteCode(String clientAddress, String supplied) {
@@ -54,6 +73,14 @@ public class SignupService {
             throw new SignupException("초대 코드가 올바르지 않습니다.");
         }
         attemptLimiter.reset(key);
+    }
+
+    private void validateLotteryPassword(String lotteryPassword) {
+        try {
+            credentials.validate(lotteryPassword);
+        } catch (CredentialException exception) {
+            throw new SignupException(exception.getMessage());
+        }
     }
 
     private static void validate(String loginId, String password, String email) {

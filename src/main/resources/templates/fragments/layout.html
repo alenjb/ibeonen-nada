@@ -12,4 +12,13 @@
     />
     <link rel="stylesheet" th:href="@{/css/app.css}" />
   </head>
+  <body>
+    <header class="app-header" th:fragment="header(current)">
+      <a class="logo" th:href="@{/}">이번엔 나다</a>
+      <nav class="app-nav" aria-label="주 메뉴">
+        <a th:href="@{/}" th:attr="aria-current=${current == 'numbers' ? 'page' : null}">번호</a>
+        <a th:href="@{/settings}" th:attr="aria-current=${current == 'settings' ? 'page' : null}">설정</a>
+      </nav>
+    </header>
+  </body>
 </html>

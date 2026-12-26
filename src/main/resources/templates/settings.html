@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/layout :: head('설정')}"></head>
+  <body>
+    <header th:replace="~{fragments/layout :: header('settings')}"></header>
+    <main class="app-main">
+      <h1>설정</h1>
+      <section class="panel">
+        <h2>동행복권 비밀번호</h2>
+        <p class="message" role="status" th:if="${notice}" th:text="${notice}"></p>
+        <p class="message message-error" role="alert" th:if="${error}" th:text="${error}"></p>
+        <form id="credential-form" method="post" th:action="@{/settings/credential}" th:data-saved="${credentialSaved}">
+          <label class="switch-row">
+            <span>
+              <strong>암호화해서 저장하기</strong>
+              <span>끄면 저장된 비밀번호를 바로 지워요. 서버 관리자는 저장된 비밀번호를 풀 수 있어요.</span>
+            </span>
+            <input class="switch reveals" id="save-credential" type="checkbox" name="saveCredential" value="true"
+                   th:checked="${credentialSaved}" />
+          </label>
+          <div class="field-group revealed">
+            <label for="lottery-password" th:text="${credentialSaved} ? '새 비밀번호로 바꾸기' : '저장할 비밀번호'">저장할 비밀번호</label>
+            <input class="field" id="lottery-password" name="lotteryPassword" type="password"
+                   maxlength="100" autocomplete="off" />
+            <button class="button-primary" type="submit">저장하기</button>
+          </div>
+          <noscript><button class="button-plain" type="submit">변경 내용 적용</button></noscript>
+        </form>
+      </section>
+      <form method="post" th:action="@{/logout}">
+        <button class="button-plain" type="submit">로그아웃</button>
+      </form>
+    </main>
+    <script th:src="@{/js/settings.js}"></script>
+  </body>
+</html>
